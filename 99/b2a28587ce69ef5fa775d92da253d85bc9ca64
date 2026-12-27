@@ -1,0 +1,19 @@
+README.md
+  s_850110774dec1f::t_26dd8ada292b67 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "99b2a28587ce69ef5fa775d92da253d85bc9ca64",
+  "prompts": {},
+  "sessions": {
+    "s_850110774dec1f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b0f3-6f98-7542-bab2-8aa4a595699b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
