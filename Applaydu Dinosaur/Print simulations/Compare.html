@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLA print simulation · Applaydu dinosaurs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f6f5f1;color:#213238;font:15px system-ui,sans-serif;max-width:1800px;padding:clamp(16px,3vw,52px)}
+header,nav,figcaption,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1{font-size:clamp(22px,2.7vw,40px);letter-spacing:-.047em;font-weight:650;margin:0}
+nav{gap:4px}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+nav button{padding:9px 15px;border-radius:24px;background:transparent;font-size:14px}
+nav button:hover{background:#e7e6de}nav button[aria-pressed=true]{color:white;background:#213238}
+main{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:28px 0 18px}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 11px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+small{margin-left:auto;font-weight:450;color:#4c6065;font-size:13px;letter-spacing:0}
+i{width:12px;height:12px;border-radius:50%;background:#21abde}
+figure+figure i{background:#83bb32}
+.frame{padding:0;background:#e7e4df;display:block;overflow:hidden;width:100%;border-radius:14px;cursor:zoom-in}
+img{width:100%;display:block;transform-origin:var(--x,50%) var(--y,50%)}
+.frame[aria-pressed=true]{cursor:zoom-out}
+.frame[aria-pressed=true] img{transform:scale(2.2)}
+footer{font-size:13px;color:#58676c}
+#map[aria-pressed=true]{background:#9b411c}
+:focus-visible{outline:3px solid #2597d1;outline-offset:2px}
+@media(max-width:820px){main{grid-template-columns:1fr}header{gap:16px}nav button{padding:7px 10px}main{margin-top:19px}}
+</style>
+<header>
+<h1>PLA print simulation</h1>
+<nav aria-label="Viewing angle">
+<button data-view="Face" aria-pressed="true">Faces</button>
+<button data-view="Trees">With trees</button>
+<button data-view="Full">After removal</button>
+<button data-view="Chin">Under the chin</button>
+<button data-view="Underside">Underside</button>
+<button data-view="Map" id="map">Support contacts</button>
+</nav>
+</header>
+<main>
+<figure><figcaption><i></i>Blue Longneck<small>0.24 mm layers</small></figcaption>
+<button class="frame" data-name="Blue" aria-pressed="false" aria-label="Zoom blue dinosaur"><img alt="Blue dinosaur face" src="Views/Blue Face.png"></button></figure>
+<figure><figcaption><i></i>Green Ankylosaurus<small>0.20 mm layers</small></figcaption>
+<button class="frame" data-name="Green" aria-pressed="false" aria-label="Zoom green dinosaur"><img alt="Green dinosaur face" src="Views/Green Face.png"></button></figure>
+</main>
+<footer><span id="caption" aria-live="polite">P2S print paths · Surface texture and removal marks are estimates</span><span>Click a view to zoom</span></footer>
+<script>
+const tabs=document.querySelectorAll('nav button'), frames=document.querySelectorAll('.frame')
+function show(view){
+ for(const t of tabs)t.setAttribute('aria-pressed',String(t.dataset.view===view))
+ for(const f of frames){
+  const img=f.querySelector('img')
+  img.src='Views/'+f.dataset.name+' '+view+'.png'
+  img.alt=f.dataset.name+' dinosaur · '+view
+  f.setAttribute('aria-pressed','false')
+ }
+ document.querySelector('#caption').textContent=view==='Map'?'Orange shows likely tree contact areas. It is a guide to where marks may appear.':'P2S print paths · Surface texture and removal marks are estimates'
+}
+for(const t of tabs)t.onclick=()=>show(t.dataset.view)
+for(const f of frames){
+ const focusPoint=e=>{
+  const r=f.getBoundingClientRect()
+  f.style.setProperty('--x',(e.clientX-r.left)/r.width*100+'%')
+  f.style.setProperty('--y',(e.clientY-r.top)/r.height*100+'%')
+ }
+ f.onpointermove=focusPoint
+ f.onclick=e=>{
+  if(e.detail)focusPoint(e)
+  else f.removeAttribute('style')
+  f.setAttribute('aria-pressed',String(f.getAttribute('aria-pressed')!=='true'))
+ }
+ f.onpointerleave=()=>f.setAttribute('aria-pressed','false')
+}
+onkeydown=e=>{if(e.key==='Escape')for(const f of frames)f.setAttribute('aria-pressed','false')}
+</script>
+</html>

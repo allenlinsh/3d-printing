@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P2S · Print comparison</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f6f5f1;color:#202c30;font:15px system-ui,sans-serif;margin:0 auto;padding:24px clamp(14px,3.5vw,64px);max-width:1580px;font-variant-numeric:tabular-nums}
+header,footer,nav,figcaption,.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header,footer,figcaption,.top{justify-content:space-between}
+h1{font-size:clamp(22px,2.3vw,32px);letter-spacing:-.04em;line-height:1.1;margin:0;font-weight:650}
+header{border-bottom:1px solid #ccd2cd;padding-bottom:17px}
+.top{margin:16px 0}
+nav{gap:3px}
+button{border:0;cursor:pointer;color:inherit;font:inherit;padding:9px 14px;border-radius:24px;background:none;font-size:14px;font-weight:500}
+button:hover{background:#e5e6e0}
+nav [aria-pressed=true]{background:#233237;color:white}
+#saved{font-weight:600;color:#106452;letter-spacing:-.01em}
+main{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 10px;font-weight:630;font-size:18px;letter-spacing:-.02em}
+small{font-size:14px;font-weight:470;color:#45545a;letter-spacing:0}
+.frame{display:block;padding:0;width:100%;overflow:hidden;cursor:zoom-in;border-radius:12px;background:#ddd9d3}
+img{display:block;width:100%;height:auto;transform-origin:var(--x,50%) var(--y,50%)}
+.zoom .frame{cursor:zoom-out}
+.zoom img{transform:scale(2.35)}
+footer{margin-top:12px;color:#4b595b;font-size:13px}
+:focus-visible{outline:3px solid #138078;outline-offset:2px}
+@media(min-width:901px){main,footer{max-width:min(100%,144vh);margin-inline:auto}}
+@media(max-width:900px){main{gap:9px}figcaption{font-size:16px}small{font-size:12px}button{padding:8px 9px}body{padding-top:17px}.top{margin:12px 0}}
+</style>
+<header>
+<h1>P2S print comparison</h1>
+<nav aria-label="Figure"><button data-name="Spider-Man">Spider-Man</button><button data-name="Venom">Venom</button></nav>
+</header>
+<div class="top">
+<nav aria-label="View">
+<button data-view="Full">Full figure</button><button data-view="Face">Face</button><button data-view="Mask">Chin</button><button data-view="Trees">With trees</button><button data-view="Underside">Underside</button><button data-view="Map">Support contacts</button>
+</nav>
+<span id="saved" aria-live="polite"></span>
+</div>
+<main>
+<figure><figcaption>Before<small></small></figcaption><button class="frame" aria-label="Zoom both views" aria-pressed="false"><img alt=""></button></figure>
+<figure><figcaption>Optimized<small></small></figcaption><button class="frame" aria-label="Zoom both views" aria-pressed="false"><img alt=""></button></figure>
+</main>
+<footer><span id="note"></span><span>Click either image to zoom both</span></footer>
+<script>
+const stats={"Spider-Man": ["7h 30m 25s \u00b7 123.48 g \u00b7 210 changes", "6h 31m 57s \u00b7 101.20 g \u00b7 193 changes", "Save 58m 28s and 22.27 g"], "Venom": ["8h 33m 16s \u00b7 150.03 g \u00b7 231 changes", "7h 53m 21s \u00b7 134.88 g \u00b7 217 changes", "Save 39m 55s and 15.15 g"]}
+const q=s=>document.querySelector(s), all=s=>Array.from(document.querySelectorAll(s))
+const figures=all('[data-name]'), angles=all('[data-view]'), frames=all('.frame')
+let hero='Spider-Man',view='Full'
+function zoom(on){
+ q('main').classList.toggle('zoom',on)
+ frames.forEach(f=>f.setAttribute('aria-pressed',String(on)))
+}
+function show(){
+ zoom(false)
+ if(hero==='Venom' && view==='Mask')view='Face'
+ figures.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.name===hero)))
+ angles.forEach(b=>{
+  b.hidden=b.dataset.view==='Mask' && hero==='Venom'
+  b.setAttribute('aria-pressed',String(b.dataset.view===view))
+ })
+ frames.forEach((f,i)=>{
+  const pic=f.querySelector('img')
+  const label=i?'Optimized':'Before'
+  pic.src='Views/'+hero+' '+label+' '+view+'.png'
+  pic.alt=hero+' · '+label+' · '+view
+  all('small')[i].textContent=stats[hero][i]
+ })
+ q('#saved').textContent=stats[hero][2]
+ q('#note').textContent=view==='Map'?'Orange highlights likely support contacts.':'Sliced PLA simulation · Marks are estimates. Color bleed is not simulated.'
+}
+figures.forEach(b=>b.onclick=()=>{hero=b.dataset.name;show()})
+angles.forEach(b=>b.onclick=()=>{view=b.dataset.view;show()})
+frames.forEach(f=>{
+ const track=e=>{
+  const r=f.getBoundingClientRect()
+  q('main').style.setProperty('--x',(e.clientX-r.left)*100/r.width+'%')
+  q('main').style.setProperty('--y',(e.clientY-r.top)*100/r.height+'%')
+ }
+ f.onpointermove=track
+ f.onclick=e=>{
+  if(e.detail)track(e)
+  else q('main').removeAttribute('style')
+  zoom(!q('main').classList.contains('zoom'))
+ }
+})
+onkeydown=e=>{if(e.key==='Escape')zoom(false)}
+show()
+</script>
+</html>
