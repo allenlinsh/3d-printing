@@ -1,0 +1,23 @@
+"Applaydu Dinosaur/Print simulations/Compare.html"
+  s_850110774dec1f::t_130c39ca31618a 1-78
+"Marvel Characters/Print simulations/Compare.html"
+  s_850110774dec1f::t_8ec55e68b3ed41 1-92
+README.md
+  s_850110774dec1f::t_dd3d1a7140a7c5 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7343218d2c79e1ca0670a9187c6169e3dd470c63",
+  "prompts": {},
+  "sessions": {
+    "s_850110774dec1f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b0f3-6f98-7542-bab2-8aa4a595699b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Allen Lin <allenlinsh@gmail.com>"
+    }
+  }
+}
