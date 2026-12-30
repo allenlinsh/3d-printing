@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drawings · P2S print simulations</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(14px,3vw,44px);max-width:1550px;background:#f9f8f4;color:#252925;font:15px system-ui,sans-serif}
+header,.tools,footer,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header,.tools,footer{justify-content:space-between;gap:12px}
+header{padding-bottom:18px;border-bottom:1px solid #d8d9d2}
+h1{margin:0;font-size:clamp(23px,2.5vw,33px);font-weight:650;letter-spacing:-.045em}
+p{color:#58615c;font-size:14px;margin:5px 0 0}
+button{color:inherit;background:transparent;border:0;cursor:pointer;font:inherit;font-size:14px;font-weight:530;padding:9px 14px;border-radius:28px}
+button:hover{background:#e8e9e3}
+button[aria-pressed=true]{background:#213a34;color:white}
+button:focus-visible{outline:3px solid #009075;outline-offset:2px}
+.tools{margin:18px 0 14px;min-height:30px}
+.tools button{padding:6px 10px;font-size:14px}
+.tools button[aria-pressed=true]{background:#dce8df;color:#173f34}
+main{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:14px;margin:auto;max-width:var(--span)}
+figure{margin:0;min-width:0}
+figcaption{margin:0 0 9px;font-size:15px;font-weight:590}
+.frame{padding:0;display:block;overflow:hidden;border-radius:12px;width:100%;cursor:zoom-in;background:#dedfdc}
+img{display:block;width:100%;height:auto;transform-origin:var(--x,50%) var(--y,50%);-webkit-user-drag:none;user-select:none}
+.zoom img{transform:scale(2.35)}
+.zoom .frame{cursor:zoom-out}
+footer{margin:14px auto 0;max-width:var(--span);color:#59615c;font-size:13px;line-height:1.5}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:16px}nav{gap:2px}button,.tools button{padding:7px 9px;font-size:13px}header{padding-bottom:12px}.tools{margin:12px 0}.frame{border-radius:8px}footer{gap:6px}figcaption{font-size:14px}}
+</style>
+<header>
+<div><h1>Drawings</h1><p id="settings"></p></div>
+<nav id="pages" aria-label="Views"></nav>
+</header>
+<div class="tools">
+<nav id="details" aria-label="Subjects"></nav>
+<nav id="overlay" aria-label="Support view"></nav>
+</div>
+<main aria-live="polite"></main>
+<footer><span id="note"></span><span>Click to zoom · Esc to reset</span></footer>
+<script>
+const $ = id => document.getElementById(id)
+const stage = document.querySelector('main')
+const groups = [
+  ['Family Farm',[]],
+  ['Family faces',['Brothers','Mom & Dad','Grandma & Uncle','All six']],
+  ['Support marks',['All six','Younger brother','Pony','Heart & balls']],
+  ['Pony',[]],
+  ['Drawing Friends',[]]
+]
+const before = [
+  ['Map','Detail map','Pony map','Small map'],
+  ['Supports','Detail trees','Pony trees','Small trees']
+]
+const after = ['Backs','Detail','Pony back','Small']
+const sources = ['Contact map','With supports']
+let page = 0, detail = 0, source = 0
+function buttons(id, labels, current, select) {
+  $(id).replaceChildren(...labels.map((text,i) => {
+    const b = document.createElement('button')
+    b.textContent=text
+    b.setAttribute('aria-pressed',i===current)
+    b.onclick=()=>{ select(i); render(); $(id).children[i].focus({preventScroll:true}) }
+    return b
+  }))
+}
+function aim(e) {
+  const r=e.currentTarget.getBoundingClientRect()
+  stage.style.setProperty('--x',100*(e.clientX-r.left)/r.width+'%')
+  stage.style.setProperty('--y',100*(e.clientY-r.top)/r.height+'%')
+}
+function photo([name,label]) {
+  const f=document.createElement('figure'), b=document.createElement('button'), img=new Image()
+  if (label) {
+    const cap=document.createElement('figcaption')
+    cap.textContent=label
+    f.append(cap)
+  }
+  img.src='Views/'+name+'.png'
+  img.alt='Simulated PLA print · '+(label||groups[page][1][detail]||groups[page][0])
+  b.className='frame'
+  b.setAttribute('aria-label','Toggle zoom · '+img.alt)
+  b.onpointermove=e=>{if(e.pointerType==='mouse')aim(e)}
+  b.onclick=e=>{
+    if(e.detail)aim(e)
+    else stage.removeAttribute('style')
+    stage.classList.toggle('zoom')
+  }
+  b.append(img); f.append(b)
+  return f
+}
+function render(){
+  $('settings').textContent='Print simulation · P2S · 0.4 mm nozzle · '+(page===4?'Variable layer height':'0.28 mm layers')
+  buttons('pages',groups.map(x=>x[0]),page,i=>{page=i;detail=0})
+  buttons('details',groups[page][1],detail,i=>detail=i)
+  buttons('overlay',page===2?sources:[],source,i=>source=i)
+  let views, message, width
+  if(page===0) {
+    views=[['Family']]
+    message='Eleven separate pieces shown standing after cleanup.'
+    width=93
+  } else if(page===1) {
+    views=[[['Faces','Parents','Relatives','Fronts'][detail]]]
+    message='The six faces print upward. The ridges follow the sliced paths.'
+    width=detail===3?90:158
+  } else if(page===2) {
+    views=[[before[source][detail],sources[source]],[after[detail],'After removal']]
+    message=(source===0?'Teal highlights likely contact areas. ':'')+'The amount of scuffing is an estimate.'
+    width=[177,121,131,192][detail]
+  } else if(page===3) {
+    views=[['Pony','Upper side'],['Pony back','Bed side after removal']]
+    message='The bed-facing eye and smile sit above tree supports.'
+    width=131
+  } else {
+    views=[['Drawing Friends']]
+    message='Duo and Petal · Face detail'
+    width=170
+  }
+  document.body.style.setProperty('--span',width+'vh')
+  document.body.style.setProperty('--cols',views.length)
+  stage.classList.remove('zoom')
+  stage.removeAttribute('style')
+  stage.replaceChildren(...views.map(photo))
+  $('note').textContent=message
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stage.classList.remove('zoom')})
+render()
+</script>
+</html>
